@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nota Interaktif: Jadual Berkala Unsur (KSSM Tingkatan 4)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #8B0000; /* Merah Darah */
+            --secondary-color: #FFFFFF;
+            --background-color: #111827;
+            --card-bg-color: #1f2937;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--secondary-color);
+        }
+        .theme-bg { background-color: var(--primary-color); }
+        .theme-text { color: var(--primary-color); }
+        .theme-border { border-color: var(--primary-color); }
+
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        
+        .lang-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .lang-btn.active {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+        }
+
+        /* Custom Accordion Styles */
+        .accordion-header {
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .accordion-header:hover {
+            background-color: #374151;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .accordion-item.open .accordion-content {
+            max-height: 2000px;
+        }
+        .accordion-item.open .accordion-icon {
+            transform: rotate(180deg);
+        }
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+
+        /* Quiz & Game Styles */
+        .quiz-option, .game-button {
+            transition: all 0.2s ease;
+        }
+        .quiz-option:hover {
+            background-color: #374151;
+            border-color: var(--primary-color);
+        }
+        .quiz-option.selected {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            border-color: var(--primary-color);
+        }
+        .feedback-correct {
+            animation: pulse-green 1s;
+        }
+        .feedback-wrong {
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        /* Responsive video container */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            height: 0;
+            overflow: hidden;
+            max-width: 100%;
+            background: #000;
+            border-radius: 0.5rem; /* rounded-lg */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-lg */
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div id="app" class="min-h-screen">
+        <!-- Header & Navigation -->
+        <header class="bg-gray-900/80 backdrop-blur-sm sticky top-0 z-50 shadow-lg shadow-red-900/10">
+            <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center">
+                        <i class="fas fa-atom theme-text text-3xl mr-3"></i>
+                        <h1 class="text-xl md:text-2xl font-bold text-white" data-lang-key="header_title">Jadual Berkala</h1>
+                    </div>
+                    <div class="hidden md:flex items-center">
+                        <div class="ml-10 flex items-baseline space-x-4">
+                            <a href="#" id="nav-nota" class="nav-link active px-3 py-2 rounded-md text-sm font-medium text-gray-300">
+                                <i class="fas fa-book-open mr-2"></i><span data-lang-key="nav_notes">Nota Interaktif</span>
+                            </a>
+                            <a href="#" id="nav-kuiz" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-300">
+                                <i class="fas fa-feather-alt mr-2"></i><span data-lang-key="nav_quiz">Kuiz Pengukuhan</span>
+                            </a>
+                            <a href="#" id="nav-permainan" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-300">
+                                <i class="fas fa-gamepad mr-2"></i><span data-lang-key="nav_game">Permainan</span>
+                            </a>
+                        </div>
+                        <div class="ml-6 flex items-center bg-gray-800 rounded-full p-1 text-sm">
+                            <button id="lang-ms" class="lang-btn active text-white font-semibold px-3 py-1 rounded-full" data-lang="ms">BM</button>
+                            <button id="lang-en" class="lang-btn text-gray-300 font-semibold px-3 py-1 rounded-full" data-lang="en">EN</button>
+                        </div>
+                    </div>
+                    <div class="md:hidden">
+                         <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-white">
+                            <span class="sr-only">Open main menu</span>
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+            <div id="mobile-menu" class="md:hidden hidden">
+                <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                    <a href="#" id="mobile-nav-nota" class="block nav-link active px-3 py-2 rounded-md text-base font-medium text-gray-300"><i class="fas fa-book-open mr-2"></i><span data-lang-key="nav_notes_mobile">Nota Interaktif</span></a>
+                    <a href="#" id="mobile-nav-kuiz" class="block nav-link px-3 py-2 rounded-md text-base font-medium text-gray-300"><i class="fas fa-feather-alt mr-2"></i><span data-lang-key="nav_quiz_mobile">Kuiz Pengukuhan</span></a>
+                    <a href="#" id="mobile-nav-permainan" class="block nav-link px-3 py-2 rounded-md text-base font-medium text-gray-300"><i class="fas fa-gamepad mr-2"></i><span data-lang-key="nav_game_mobile">Permainan</span></a>
+                    <div class="pt-2">
+                        <div class="flex items-center bg-gray-700 rounded-full p-1 text-sm max-w-min">
+                            <button id="mobile-lang-ms" class="lang-btn active text-white font-semibold px-4 py-1 rounded-full" data-lang="ms">BM</button>
+                            <button id="mobile-lang-en" class="lang-btn text-gray-300 font-semibold px-4 py-1 rounded-full" data-lang="en">EN</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+            <!-- Nota Section -->
+            <section id="nota-section">
+                <!-- Hero Section with Background Image -->
+                <div id="hero-section" class="relative bg-cover bg-center rounded-lg shadow-lg overflow-hidden mb-12 h-64 md:h-80 flex items-center justify-center text-center" style="background-image: url('https://i.ibb.co/d0czLBjp/Screenshot-2025-09-28-at-9-58-17-AM.png');">
+                    <div class="absolute inset-0 bg-black bg-opacity-60"></div> <!-- Overlay for text readability -->
+                    <div class="relative z-10 px-4">
+                        <h2 class="text-3xl md:text-5xl font-bold text-white" data-lang-key="welcome_title">Selamat Datang ke Dunia <span class="theme-text" data-lang-key="welcome_title_span">Unsur Kimia</span>!</h2>
+                        <p class="text-gray-200 mt-4 max-w-2xl mx-auto text-lg" data-lang-key="welcome_subtitle">Mari kita terokai Jadual Berkala Unsur, peta ajaib bagi semua ahli kimia. Fahami bagaimana unsur disusun dan sifat-sifatnya yang menakjubkan.</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="accordion-item bg-card-bg-color rounded-lg border-l-4 theme-border">
+                        <div class="accordion-header p-5 flex justify-between items-center">
+                            <h3 class="text-xl font-semibold"><i class="fas fa-history theme-text mr-4"></i><span data-lang-key="accordion1_title">Sejarah Perkembangan Jadual Berkala</span></h3>
+                            <i class="fas fa-chevron-down accordion-icon"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-5 border-t border-gray-700 text-gray-300">
+                                <p data-lang-key="accordion1_p1">Jadual Berkala yang kita kenali hari ini adalah hasil sumbangan ramai ahli sains hebat. Mari kita lihat beberapa tokoh penting:</p>
+                                <ul class="mt-4 list-disc list-inside space-y-2">
+                                    <li data-lang-key="accordion1_li1"><strong>Antoine Lavoisier (1789):</strong> Mengelaskan 33 unsur kepada 4 kumpulan (gas, bukan logam, logam, pepejal).</li>
+                                    <li data-lang-key="accordion1_li2"><strong>Johann Dobereiner (1829):</strong> Memperkenalkan Hukum Triad, di mana jisim atom unsur di tengah adalah purata jisim atom unsur pertama dan ketiga dalam satu kumpulan.</li>
+                                    <li data-lang-key="accordion1_li3"><strong>John Newlands (1865):</strong> Mencadangkan Hukum Oktaf. Apabila unsur disusun mengikut jisim atom menaik, sifat unsur kelapan berulang seperti unsur pertama.</li>
+                                    <li data-lang-key="accordion1_li4"><strong>Dmitri Mendeleev (1869):</strong> Bapa Jadual Berkala! Menyusun unsur mengikut jisim atom menaik. Beliau meninggalkan ruang kosong untuk unsur yang belum ditemui dan berjaya meramal sifatnya.</li>
+                                    <li data-lang-key="accordion1_li5"><strong>Henry Moseley (1913):</strong> Mengkaji nombor proton dan menyusun semula Jadual Berkala mengikut <strong class="theme-text" data-lang-key="accordion1_li5_strong">nombor proton menaik</strong>, iaitu Jadual Berkala Moden yang kita gunakan hari ini.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item bg-card-bg-color rounded-lg border-l-4 theme-border">
+                        <div class="accordion-header p-5 flex justify-between items-center">
+                            <h3 class="text-xl font-semibold"><i class="fas fa-sitemap theme-text mr-4"></i><span data-lang-key="accordion2_title">Asas Penyusunan Jadual Berkala</span></h3>
+                            <i class="fas fa-chevron-down accordion-icon"></i>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-5 border-t border-gray-700 text-gray-300 grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="text-lg font-bold theme-text" data-lang-key="accordion2_h4_1">Kala (Periods)</h4>
+                                    <p class="mt-2" data-lang-key="accordion2_p1">Baris mengufuk dalam Jadual Berkala. Terdapat 7 Kala. Nombor Kala bagi suatu unsur menunjukkan <strong class="text-white" data-lang-key="accordion2_p1_strong">bilangan petala yang berisi elektron</strong> dalam atom unsur itu.</p>
+                                    <p class="mt-2 italic" data-lang-key="accordion2_p2">Contoh: Natrium (Na) dalam Kala 3 mempunyai 3 petala berisi elektron.</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-bold theme-text" data-lang-key="accordion2_h4_2">Kumpulan (Groups)</h4>
+                                    <p class="mt-2" data-lang-key="accordion2_p3">Turus menegak dalam Jadual Berkala. Terdapat 18 Kumpulan. Nombor Kumpulan bagi unsur Kumpulan 1, 2 dan 13-18 menunjukkan <strong class="text-white" data-lang-key="accordion2_p3_strong">bilangan elektron valens</strong>.</p>
+                                    <p class="mt-2 italic" data-lang-key="accordion2_p4">Contoh: Magnesium (Mg) dalam Kumpulan 2 mempunyai 2 elektron valens.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item bg-card-bg-color rounded-lg border-l-4 theme-border">
+                        <div class="accordion-header p-5 flex justify-between items-center">
+                            <h3 class="text-xl font-semibold"><i class="fas fa-atom theme-text mr-4"></i><span data-lang-key="accordion3_title">Kumpulan Unsur Utama</span></h3>
+                            <i class="fas fa-chevron-down accordion-icon"></i>
+                        </div>
+                        <div class="accordion-content">
+                             <div class="p-5 border-t border-gray-700 text-gray-300 space-y-6">
+                                <div>
+                                    <h4 class="text-lg font-bold theme-text" data-lang-key="accordion3_h4_1">Kumpulan 1: Logam Alkali</h4>
+                                    <p data-lang-key="accordion3_p1">Sangat reaktif, lembut, dan mempunyai takat lebur yang rendah. Kereaktifan <strong class="text-white" data-lang-key="accordion3_p1_strong">bertambah</strong> apabila menuruni kumpulan.</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-bold theme-text" data-lang-key="accordion3_h4_2">Kumpulan 17: Halogen</h4>
+                                    <p data-lang-key="accordion3_p2">Bukan logam yang wujud sebagai molekul dwiatom (e.g., Cl₂, Br₂). Sangat reaktif. Kereaktifan <strong class="text-white" data-lang-key="accordion3_p2_strong">berkurang</strong> apabila menuruni kumpulan.</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-bold theme-text" data-lang-key="accordion3_h4_3">Kumpulan 18: Gas Adi</h4>
+                                    <p data-lang-key="accordion3_p3">Sangat stabil dan tidak reaktif secara kimia kerana mempunyai susunan elektron duplet atau oktet yang stabil. Wujud sebagai gas monoatom.</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-bold theme-text" data-lang-key="accordion3_h4_4">Unsur Peralihan (Kumpulan 3 - 12)</h4>
+                                    <p data-lang-key="accordion3_p4">Mempunyai ciri-ciri istimewa seperti: membentuk ion berwarna, mempunyai lebih daripada satu nombor pengoksidaan, dan bertindak sebagai mangkin yang baik.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                     <div class="accordion-item bg-card-bg-color rounded-lg border-l-4 theme-border">
+                        <div class="accordion-header p-5 flex justify-between items-center">
+                            <h3 class="text-xl font-semibold"><i class="fas fa-chart-line theme-text mr-4"></i><span data-lang-key="accordion4_title">Perubahan Sifat Unsur</span></h3>
+                            <i class="fas fa-chevron-down accordion-icon"></i>
+                        </div>
+                        <div class="accordion-content">
+                             <div class="p-5 border-t border-gray-700 text-gray-300 grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="text-lg font-bold theme-text" data-lang-key="accordion4_h4_1">Merentasi Kala (Kiri ke Kanan)</h4>
+                                     <ul class="mt-2 list-disc list-inside space-y-2">
+                                        <li data-lang-key="accordion4_li1">Saiz atom <strong class="text-white" data-lang-key="accordion4_li1_strong">berkurang</strong>. (kerana cas nukleus bertambah, menarik elektron lebih kuat)</li>
+                                        <li data-lang-key="accordion4_li2">Keelektronegatifan <strong class="text-white" data-lang-key="accordion4_li2_strong">bertambah</strong>.</li>
+                                        <li data-lang-key="accordion4_li3">Sifat logam <strong class="text-white" data-lang-key="accordion4_li3_strong1">berkurang</strong> dan sifat bukan logam <strong class="text-white" data-lang-key="accordion4_li3_strong2">bertambah</strong>.</li>
+                                     </ul>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-bold theme-text" data-lang-key="accordion4_h4_2">Menuruni Kumpulan</h4>
+                                    <ul class="mt-2 list-disc list-inside space-y-2">
+                                        <li data-lang-key="accordion4_li4">Saiz atom <strong class="text-white" data-lang-key="accordion4_li4_strong">bertambah</strong>. (kerana bilangan petala bertambah)</li>
+                                        <li data-lang-key="accordion4_li5">Keelektronegatifan <strong class="text-white" data-lang-key="accordion4_li5_strong">berkurang</strong>.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- YouTube Video Section -->
+                <div class="mt-12 text-center">
+                    <h3 class="text-3xl font-bold theme-text mb-6" data-lang-key="video_title">Tonton dan Fahami Lebih Lanjut!</h3>
+                    <div class="max-w-xl mx-auto video-container">
+                        <iframe src="https://www.youtube-nocookie.com/embed/LM56Idn8STE?si=-um3UkTH3ybaazcx&amp;start=180" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </div>
+                    <p class="text-gray-400 mt-4" data-lang-key="video_description">Video ini akan membantu anda memahami konsep Jadual Berkala dengan lebih mendalam.</p>
+                    <p class="mt-4">
+                        <a href="https://www.youtube.com/watch?v=LM56Idn8STE&t=180s" target="_blank" class="text-red-400 hover:text-red-300 underline" data-lang-key="video_link">
+                           <i class="fab fa-youtube mr-2"></i> Jika video tidak dapat dimainkan, tonton di YouTube
+                        </a>
+                    </p>
+                </div>
+            </section>
+            
+            <!-- Kuiz Section -->
+            <section id="kuiz-section" class="hidden">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold" data-lang-key="quiz_main_title">Uji Kefahaman Anda!</h2>
+                    <p class="text-gray-400 mt-4 max-w-2xl mx-auto" data-lang-key="quiz_main_subtitle">Jawab 20 soalan berikut untuk menguji sejauh mana anda telah menguasai topik Jadual Berkala. Selamat mencuba!</p>
+                </div>
+
+                <div id="quiz-container" class="max-w-3xl mx-auto bg-card-bg-color rounded-lg shadow-lg p-6 md:p-8">
+                    <div id="quiz-start" class="text-center">
+                        <h3 class="text-2xl font-semibold mb-4" data-lang-key="quiz_start_title">Kuiz Pengukuhan</h3>
+                        <p class="mb-6 text-gray-300" data-lang-key="quiz_start_p">Anda akan menjawab 20 soalan aneka pilihan. Tekan butang di bawah untuk memulakan kuiz.</p>
+                        <button id="start-quiz-btn" class="w-full sm:w-auto theme-bg text-white font-bold py-3 px-8 rounded-lg hover:opacity-90 transition-opacity duration-300 text-lg">
+                            <i class="fas fa-play-circle mr-2"></i><span data-lang-key="quiz_start_btn">Mula Kuiz</span>
+                        </button>
+                    </div>
+
+                    <div id="quiz-main" class="hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <div id="question-counter" class="text-sm text-gray-400 font-semibold"></div>
+                            <div id="timer" class="text-sm theme-text font-bold"></div>
+                        </div>
+                        <div id="question-text" class="text-lg md:text-xl font-semibold mb-6"></div>
+                        <div id="options-container" class="space-y-4"></div>
+                        <div class="mt-8 flex justify-end">
+                            <button id="next-btn" class="theme-bg text-white font-bold py-2 px-6 rounded-lg hover:opacity-90 transition-opacity duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled><span data-lang-key="quiz_next_btn">Soalan Seterusnya</span> <i class="fas fa-arrow-right ml-2"></i></button>
+                        </div>
+                    </div>
+
+                    <div id="quiz-end" class="hidden text-center">
+                        <h3 class="text-2xl font-semibold mb-2" data-lang-key="quiz_end_title">Tahniah, Kuiz Selesai!</h3>
+                        <i class="fas fa-trophy text-5xl text-yellow-400 my-4"></i>
+                        <p class="text-gray-300 mb-4" data-lang-key="quiz_end_p">Skor anda ialah:</p>
+                        <p id="score-text" class="text-5xl font-bold theme-text mb-8"></p>
+                        <button id="restart-quiz-btn" class="w-full sm:w-auto theme-bg text-white font-bold py-3 px-8 rounded-lg hover:opacity-90 transition-opacity duration-300 text-lg">
+                            <i class="fas fa-redo-alt mr-2"></i><span data-lang-key="quiz_restart_btn">Cuba Semula</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Permainan Section -->
+            <section id="permainan-section" class="hidden">
+                 <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold" data-lang-key="game_main_title">Permainan: Teka Unsur!</h2>
+                    <p class="text-gray-400 mt-4 max-w-2xl mx-auto" data-lang-key="game_main_subtitle">Gunakan petunjuk yang diberi untuk meneka nama atau simbol unsur kimia. Uji pengetahuan anda!</p>
+                </div>
+
+                <div id="game-container" class="max-w-2xl mx-auto bg-card-bg-color rounded-lg shadow-lg p-6 md:p-8">
+                    <div id="game-start" class="text-center">
+                        <h3 class="text-2xl font-semibold mb-4" data-lang-key="game_start_title">Permainan Kimia</h3>
+                        <p class="mb-6 text-gray-300" data-lang-key="game_start_p">Baca petunjuk dan teka unsur yang betul. Tekan butang di bawah untuk bermula.</p>
+                        <button id="start-game-btn" class="w-full sm:w-auto theme-bg text-white font-bold py-3 px-8 rounded-lg hover:opacity-90 transition-opacity duration-300 text-lg">
+                            <i class="fas fa-play-circle mr-2"></i><span data-lang-key="game_start_btn">Mula Permainan</span>
+                        </button>
+                    </div>
+                    
+                    <div id="game-main" class="hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <div id="game-question-counter" class="text-lg font-semibold text-gray-300"></div>
+                            <div class="text-lg font-semibold text-gray-300"><i class="fas fa-star text-yellow-400 mr-2"></i><span data-lang-key="game_score">Skor</span>: <span id="game-score">0</span></div>
+                        </div>
+                        
+                        <div id="clue-container" class="bg-gray-800 p-6 rounded-lg mb-6 space-y-3">
+                            <!-- Clues will be injected here -->
+                        </div>
+
+                        <div id="answer-feedback" class="h-8 mb-4 text-center text-lg font-semibold"></div>
+
+                        <div class="flex flex-col sm:flex-row gap-4">
+                             <input type="text" id="answer-input" placeholder="Tulis jawapan anda..." class="flex-grow bg-gray-700 border-2 border-gray-600 rounded-lg p-3 text-white focus:border-red-800 focus:ring-0 transition">
+                             <button id="submit-answer-btn" class="theme-bg text-white font-bold py-3 px-6 rounded-lg hover:opacity-90 transition-opacity">
+                                <i class="fas fa-check-circle mr-2"></i><span data-lang-key="game_submit_btn">Hantar</span>
+                            </button>
+                        </div>
+                    </div>
+
+                     <div id="game-end" class="hidden text-center">
+                        <h3 class="text-2xl font-semibold mb-2" data-lang-key="game_end_title">Permainan Selesai!</h3>
+                        <i class="fas fa-medal text-5xl text-yellow-400 my-4"></i>
+                        <p class="text-gray-300 mb-4" data-lang-key="game_end_p">Skor akhir anda ialah:</p>
+                        <p id="final-game-score" class="text-5xl font-bold theme-text mb-8"></p>
+                        <button id="restart-game-btn" class="w-full sm:w-auto theme-bg text-white font-bold py-3 px-8 rounded-lg hover:opacity-90 transition-opacity duration-300 text-lg">
+                            <i class="fas fa-redo-alt mr-2"></i><span data-lang-key="game_restart_btn">Main Semula</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- TRANSLATION DATA ---
+            const translations = {
+                ms: {
+                    header_title: "Jadual Berkala",
+                    nav_notes: "Nota Interaktif",
+                    nav_quiz: "Kuiz Pengukuhan",
+                    nav_game: "Permainan",
+                    nav_notes_mobile: "Nota Interaktif",
+                    nav_quiz_mobile: "Kuiz Pengukuhan",
+                    nav_game_mobile: "Permainan",
+                    welcome_title: "Selamat Datang ke Dunia ",
+                    welcome_title_span: "Unsur Kimia",
+                    welcome_subtitle: "Mari kita terokai Jadual Berkala Unsur, peta ajaib bagi semua ahli kimia. Fahami bagaimana unsur disusun dan sifat-sifatnya yang menakjubkan.",
+                    accordion1_title: "Sejarah Perkembangan Jadual Berkala",
+                    accordion1_p1: "Jadual Berkala yang kita kenali hari ini adalah hasil sumbangan ramai ahli sains hebat. Mari kita lihat beberapa tokoh penting:",
+                    accordion1_li1: "<strong>Antoine Lavoisier (1789):</strong> Mengelaskan 33 unsur kepada 4 kumpulan (gas, bukan logam, logam, pepejal).",
+                    accordion1_li2: "<strong>Johann Dobereiner (1829):</strong> Memperkenalkan Hukum Triad, di mana jisim atom unsur di tengah adalah purata jisim atom unsur pertama dan ketiga dalam satu kumpulan.",
+                    accordion1_li3: "<strong>John Newlands (1865):</strong> Mencadangkan Hukum Oktaf. Apabila unsur disusun mengikut jisim atom menaik, sifat unsur kelapan berulang seperti unsur pertama.",
+                    accordion1_li4: "<strong>Dmitri Mendeleev (1869):</strong> Bapa Jadual Berkala! Menyusun unsur mengikut jisim atom menaik. Beliau meninggalkan ruang kosong untuk unsur yang belum ditemui dan berjaya meramal sifatnya.",
+                    accordion1_li5: "<strong>Henry Moseley (1913):</strong> Mengkaji nombor proton dan menyusun semula Jadual Berkala mengikut <strong class=\"theme-text\">nombor proton menaik</strong>, iaitu Jadual Berkala Moden yang kita gunakan hari ini.",
+                    accordion2_title: "Asas Penyusunan Jadual Berkala",
+                    accordion2_h4_1: "Kala (Periods)",
+                    accordion2_p1: "Baris mengufuk dalam Jadual Berkala. Terdapat 7 Kala. Nombor Kala bagi suatu unsur menunjukkan <strong class=\"text-white\">bilangan petala yang berisi elektron</strong> dalam atom unsur itu.",
+                    accordion2_p2: "Contoh: Natrium (Na) dalam Kala 3 mempunyai 3 petala berisi elektron.",
+                    accordion2_h4_2: "Kumpulan (Groups)",
+                    accordion2_p3: "Turus menegak dalam Jadual Berkala. Terdapat 18 Kumpulan. Nombor Kumpulan bagi unsur Kumpulan 1, 2 dan 13-18 menunjukkan <strong class=\"text-white\">bilangan elektron valens</strong>.",
+                    accordion2_p4: "Contoh: Magnesium (Mg) dalam Kumpulan 2 mempunyai 2 elektron valens.",
+                    accordion3_title: "Kumpulan Unsur Utama",
+                    accordion3_h4_1: "Kumpulan 1: Logam Alkali",
+                    accordion3_p1: "Sangat reaktif, lembut, dan mempunyai takat lebur yang rendah. Kereaktifan <strong class=\"text-white\">bertambah</strong> apabila menuruni kumpulan.",
+                    accordion3_h4_2: "Kumpulan 17: Halogen",
+                    accordion3_p2: "Bukan logam yang wujud sebagai molekul dwiatom (e.g., Cl₂, Br₂). Sangat reaktif. Kereaktifan <strong class=\"text-white\">berkurang</strong> apabila menuruni kumpulan.",
+                    accordion3_h4_3: "Kumpulan 18: Gas Adi",
+                    accordion3_p3: "Sangat stabil dan tidak reaktif secara kimia kerana mempunyai susunan elektron duplet atau oktet yang stabil. Wujud sebagai gas monoatom.",
+                    accordion3_h4_4: "Unsur Peralihan (Kumpulan 3 - 12)",
+                    accordion3_p4: "Mempunyai ciri-ciri istimewa seperti: membentuk ion berwarna, mempunyai lebih daripada satu nombor pengoksidaan, dan bertindak sebagai mangkin yang baik.",
+                    accordion4_title: "Perubahan Sifat Unsur",
+                    accordion4_h4_1: "Merentasi Kala (Kiri ke Kanan)",
+                    accordion4_li1: "Saiz atom <strong class=\"text-white\">berkurang</strong>. (kerana cas nukleus bertambah, menarik elektron lebih kuat)",
+                    accordion4_li2: "Keelektronegatifan <strong class=\"text-white\">bertambah</strong>.",
+                    accordion4_li3: "Sifat logam <strong class=\"text-white\">berkurang</strong> dan sifat bukan logam <strong class=\"text-white\">bertambah</strong>.",
+                    accordion4_h4_2: "Menuruni Kumpulan",
+                    accordion4_li4: "Saiz atom <strong class=\"text-white\">bertambah</strong>. (kerana bilangan petala bertambah)",
+                    accordion4_li5: "Keelektronegatifan <strong class=\"text-white\">berkurang</strong>.",
+                    video_title: "Tonton dan Fahami Lebih Lanjut!",
+                    video_description: "Video ini akan membantu anda memahami konsep Jadual Berkala dengan lebih mendalam.",
+                    video_link: "<i class=\"fab fa-youtube mr-2\"></i> Jika video tidak dapat dimainkan, tonton di YouTube",
+                    quiz_main_title: "Uji Kefahaman Anda!",
+                    quiz_main_subtitle: "Jawab 20 soalan berikut untuk menguji sejauh mana anda telah menguasai topik Jadual Berkala. Selamat mencuba!",
+                    quiz_start_title: "Kuiz Pengukuhan",
+                    quiz_start_p: "Anda akan menjawab 20 soalan aneka pilihan. Tekan butang di bawah untuk memulakan kuiz.",
+                    quiz_start_btn: "Mula Kuiz",
+                    quiz_next_btn: "Soalan Seterusnya",
+                    quiz_end_title: "Tahniah, Kuiz Selesai!",
+                    quiz_end_p: "Skor anda ialah:",
+                    quiz_restart_btn: "Cuba Semula",
+                    quiz_counter_text: "Soalan",
+                    quizData: [
+                        { question: "Siapakah saintis yang mencadangkan penyusunan unsur berdasarkan Hukum Oktaf?", options: ["John Newlands", "Dmitri Mendeleev", "Henry Moseley", "Johann Dobereiner"], answer: "John Newlands" },
+                        { question: "Jadual Berkala Moden menyusun unsur-unsur mengikut tertib...", options: ["Nombor proton menaik", "Jisim atom menaik", "Bilangan neutron", "Saiz atom"], answer: "Nombor proton menaik" },
+                        { question: "Unsur-unsur dalam Kumpulan 1 juga dikenali sebagai...", options: ["Logam alkali", "Logam alkali bumi", "Halogen", "Gas adi"], answer: "Logam alkali" },
+                        { question: "Apakah nama khas bagi unsur-unsur Kumpulan 17?", options: ["Halogen", "Kalkogen", "Gas adi", "Unsur peralihan"], answer: "Halogen" },
+                        { question: "Suatu unsur terletak dalam Kala 3. Ini bermakna atom unsur tersebut mempunyai...", options: ["3 petala berisi elektron", "3 elektron valens", "Nombor proton 3", "3 neutron"], answer: "3 petala berisi elektron" },
+                        { question: "Apakah bilangan elektron valens bagi atom Natrium (nombor proton = 11)?", options: ["1", "2", "8", "11"], answer: "1" },
+                        { question: "Bagaimanakah kereaktifan unsur berubah apabila menuruni Kumpulan 1?", options: ["Bertambah", "Berkurang", "Tidak berubah", "Sifar"], answer: "Bertambah" },
+                        { question: "Apabila merentasi suatu kala dari kiri ke kanan, saiz atom...", options: ["Berkurang", "Bertambah", "Kekal sama", "Bertambah kemudian berkurang"], answer: "Berkurang" },
+                        { question: "Antara unsur berikut, yang manakah merupakan sejenis gas adi?", options: ["Argon", "Oksigen", "Klorin", "Natrium"], answer: "Argon" },
+                        { question: "Unsur yang paling elektronegatif dalam Jadual Berkala ialah...", options: ["Fluorin", "Fransium", "Helium", "Oksigen"], answer: "Fluorin" },
+                        { question: "Unsur peralihan terletak di antara Kumpulan...", options: ["2 dan 13", "1 dan 2", "17 dan 18", "3 dan 18"], answer: "2 dan 13" },
+                        { question: "Antara berikut, yang manakah BUKAN ciri istimewa unsur peralihan?", options: ["Mempunyai takat lebur yang rendah", "Membentuk ion berwarna", "Bertindak sebagai mangkin", "Mempunyai lebih daripada satu nombor pengoksidaan"], answer: "Mempunyai takat lebur yang rendah" },
+                        { question: "Satu atom mempunyai susunan elektron 2.8.2. Dalam kumpulan manakah unsur ini terletak?", options: ["Kumpulan 2", "Kumpulan 8", "Kumpulan 12", "Kumpulan 1"], answer: "Kumpulan 2" },
+                        { question: "Merujuk kepada atom dengan susunan elektron 2.8.2, dalam kala manakah ia berada?", options: ["Kala 3", "Kala 2", "Kala 4", "Kala 8"], answer: "Kala 3" },
+                        { question: "Sifat kimia suatu unsur ditentukan terutamanya oleh...", options: ["Bilangan elektron valens", "Bilangan proton", "Bilangan neutron", "Jisim atom"], answer: "Bilangan elektron valens" },
+                        { question: "Mengapakah gas dalam Kumpulan 18 sangat stabil dan tidak reaktif?", options: ["Kerana petala valensnya telah diisi penuh dengan elektron", "Kerana saiz atomnya sangat besar", "Kerana wujud sebagai gas", "Kerana mempunyai 8 neutron"], answer: "Kerana petala valensnya telah diisi penuh dengan elektron" },
+                        { question: "Apakah trend takat lebur dan takat didih apabila menuruni Kumpulan 17?", options: ["Meningkat", "Menurun", "Tidak berubah", "Menurun kemudian meningkat"], answer: "Meningkat" },
+                        { question: "Unsur X berada dalam Kumpulan 1 dan Kala 4. Apakah nombor proton bagi unsur X?", options: ["19", "20", "11", "37"], answer: "19" },
+                        { question: "Apabila atom Magnesium (p.n. = 12) membentuk ion, apakah cas ion itu?", options: ["+2", "+1", "-1", "-2"], answer: "+2" },
+                        { question: "Penyusunan unsur oleh Dmitri Mendeleev adalah berdasarkan...", options: ["Jisim atom menaik", "Nombor proton menaik", "Keelektronegatifan", "Warna unsur"], answer: "Jisim atom menaik" }
+                    ],
+                    game_main_title: "Permainan: Teka Unsur!",
+                    game_main_subtitle: "Gunakan petunjuk yang diberi untuk meneka nama atau simbol unsur kimia. Uji pengetahuan anda!",
+                    game_start_title: "Permainan Kimia",
+                    game_start_p: "Baca petunjuk dan teka unsur yang betul. Tekan butang di bawah untuk bermula.",
+                    game_start_btn: "Mula Permainan",
+                    game_submit_btn: "Hantar",
+                    game_end_title: "Permainan Selesai!",
+                    game_end_p: "Skor akhir anda ialah:",
+                    game_restart_btn: "Main Semula",
+                    game_score: "Skor",
+                    game_question_counter_text: "Unsur",
+                    game_clue_group: "Unsur ini berada dalam <strong>Kumpulan {group}</strong>.",
+                    game_clue_period: "Ia terletak di <strong>Kala {period}</strong>.",
+                    game_feedback_correct: "Betul!",
+                    game_feedback_wrong: "Salah! Jawapannya ialah {answer}.",
+                    game_answer_placeholder: "Tulis nama atau simbol unsur..."
+                },
+                en: {
+                    header_title: "Periodic Table",
+                    nav_notes: "Interactive Notes",
+                    nav_quiz: "Reinforcement Quiz",
+                    nav_game: "Game",
+                    nav_notes_mobile: "Interactive Notes",
+                    nav_quiz_mobile: "Reinforcement Quiz",
+                    nav_game_mobile: "Game",
+                    welcome_title: "Welcome to the World of ",
+                    welcome_title_span: "Chemical Elements",
+                    welcome_subtitle: "Let's explore the Periodic Table of Elements, the magic map for all chemists. Understand how elements are arranged and their amazing properties.",
+                    accordion1_title: "Historical Development of the Periodic Table",
+                    accordion1_p1: "The Periodic Table we know today is the result of contributions from many great scientists. Let's look at some key figures:",
+                    accordion1_li1: "<strong>Antoine Lavoisier (1789):</strong> Classified 33 elements into 4 groups (gases, non-metals, metals, solids).",
+                    accordion1_li2: "<strong>Johann Dobereiner (1829):</strong> Introduced the Law of Triads, where the atomic mass of the middle element is the average of the first and third elements in a group.",
+                    accordion1_li3: "<strong>John Newlands (1865):</strong> Proposed the Law of Octaves. When elements are arranged by increasing atomic mass, the properties of the eighth element repeat those of the first.",
+                    accordion1_li4: "<strong>Dmitri Mendeleev (1869):</strong> The Father of the Periodic Table! Arranged elements by increasing atomic mass. He left empty spaces for undiscovered elements and successfully predicted their properties.",
+                    accordion1_li5: "<strong>Henry Moseley (1913):</strong> Studied proton numbers and rearranged the Periodic Table according to <strong class=\"theme-text\">increasing proton number</strong>, which is the Modern Periodic Table we use today.",
+                    accordion2_title: "Basis of Arrangement in the Periodic Table",
+                    accordion2_h4_1: "Periods",
+                    accordion2_p1: "Horizontal rows in the Periodic Table. There are 7 Periods. The Period number of an element indicates the <strong class=\"text-white\">number of shells filled with electrons</strong> in its atom.",
+                    accordion2_p2: "Example: Sodium (Na) in Period 3 has 3 electron-filled shells.",
+                    accordion2_h4_2: "Groups",
+                    accordion2_p3: "Vertical columns in the Periodic Table. There are 18 Groups. The Group number for elements in Groups 1, 2, and 13-18 indicates the <strong class=\"text-white\">number of valence electrons</strong>.",
+                    accordion2_p4: "Example: Magnesium (Mg) in Group 2 has 2 valence electrons.",
+                    accordion3_title: "Main Groups of Elements",
+                    accordion3_h4_1: "Group 1: Alkali Metals",
+                    accordion3_p1: "Very reactive, soft, and have low melting points. Reactivity <strong class=\"text-white\">increases</strong> down the group.",
+                    accordion3_h4_2: "Group 17: Halogens",
+                    accordion3_p2: "Non-metals that exist as diatomic molecules (e.g., Cl₂, Br₂). Very reactive. Reactivity <strong class=\"text-white\">decreases</strong> down the group.",
+                    accordion3_h4_3: "Group 18: Noble Gases",
+                    accordion3_p3: "Very stable and chemically unreactive due to having a stable duplet or octet electron arrangement. Exist as monoatomic gases.",
+                    accordion3_h4_4: "Transition Elements (Groups 3 - 12)",
+                    accordion3_p4: "Have special characteristics such as: forming colored ions, having more than one oxidation number, and acting as good catalysts.",
+                    accordion4_title: "Trends in Properties of Elements",
+                    accordion4_h4_1: "Across a Period (Left to Right)",
+                    accordion4_li1: "Atomic size <strong class=\"text-white\">decreases</strong>. (due to increased nuclear charge, attracting electrons more strongly)",
+                    accordion4_li2: "Electronegativity <strong class=\"text-white\">increases</strong>.",
+                    accordion4_li3: "Metallic character <strong class=\"text-white\">decreases</strong> and non-metallic character <strong class=\"text-white\">increases</strong>.",
+                    accordion4_h4_2: "Down a Group",
+                    accordion4_li4: "Atomic size <strong class=\"text-white\">increases</strong>. (due to an increasing number of shells)",
+                    accordion4_li5: "Electronegativity <strong class=\"text-white\">decreases</strong>.",
+                    video_title: "Watch and Learn More!",
+                    video_description: "This video will help you understand the concepts of the Periodic Table more deeply.",
+                    video_link: "<i class=\"fab fa-youtube mr-2\"></i> If the video doesn't play, watch on YouTube",
+                    quiz_main_title: "Test Your Understanding!",
+                    quiz_main_subtitle: "Answer the following 20 questions to test how well you have mastered the Periodic Table topic. Good luck!",
+                    quiz_start_title: "Reinforcement Quiz",
+                    quiz_start_p: "You will answer 20 multiple-choice questions. Press the button below to start the quiz.",
+                    quiz_start_btn: "Start Quiz",
+                    quiz_next_btn: "Next Question",
+                    quiz_end_title: "Congratulations, Quiz Completed!",
+                    quiz_end_p: "Your score is:",
+                    quiz_restart_btn: "Try Again",
+                    quiz_counter_text: "Question",
+                     quizData: [
+                        { question: "Which scientist proposed the arrangement of elements based on the Law of Octaves?", options: ["John Newlands", "Dmitri Mendeleev", "Henry Moseley", "Johann Dobereiner"], answer: "John Newlands" },
+                        { question: "The Modern Periodic Table arranges elements in order of...", options: ["Increasing proton number", "Increasing atomic mass", "Number of neutrons", "Atomic size"], answer: "Increasing proton number" },
+                        { question: "Elements in Group 1 are also known as...", options: ["Alkali metals", "Alkaline earth metals", "Halogens", "Noble gases"], answer: "Alkali metals" },
+                        { question: "What is the special name for elements in Group 17?", options: ["Halogens", "Chalcogens", "Noble gases", "Transition elements"], answer: "Halogens" },
+                        { question: "An element is located in Period 3. This means the atom of this element has...", options: ["3 shells filled with electrons", "3 valence electrons", "A proton number of 3", "3 neutrons"], answer: "3 shells filled with electrons" },
+                        { question: "What is the number of valence electrons for a Sodium atom (proton number = 11)?", options: ["1", "2", "8", "11"], answer: "1" },
+                        { question: "How does the reactivity of elements change when going down Group 1?", options: ["Increases", "Decreases", "Does not change", "Becomes zero"], answer: "Increases" },
+                        { question: "When moving across a period from left to right, the atomic size...", options: ["Decreases", "Increases", "Remains the same", "Increases then decreases"], answer: "Decreases" },
+                        { question: "Which of the following elements is a noble gas?", options: ["Argon", "Oxygen", "Chlorine", "Sodium"], answer: "Argon" },
+                        { question: "The most electronegative element in the Periodic Table is...", options: ["Fluorine", "Francium", "Helium", "Oxygen"], answer: "Fluorine" },
+                        { question: "Transition elements are located between Groups...", options: ["2 and 13", "1 and 2", "17 and 18", "3 and 18"], answer: "2 and 13" },
+                        { question: "Which of the following is NOT a special characteristic of transition elements?", options: ["Having low melting points", "Forming colored ions", "Acting as catalysts", "Having more than one oxidation number"], answer: "Having low melting points" },
+                        { question: "An atom has an electron configuration of 2.8.2. In which group is this element located?", options: ["Group 2", "Group 8", "Group 12", "Group 1"], answer: "Group 2" },
+                        { question: "Referring to the atom with electron configuration 2.8.2, in which period is it located?", options: ["Period 3", "Period 2", "Period 4", "Period 8"], answer: "Period 3" },
+                        { question: "The chemical properties of an element are primarily determined by its...", options: ["Number of valence electrons", "Number of protons", "Number of neutrons", "Atomic mass"], answer: "Number of valence electrons" },
+                        { question: "Why are the gases in Group 18 very stable and unreactive?", options: ["Because their valence shell is completely filled with electrons", "Because their atomic size is very large", "Because they exist as gases", "Because they have 8 neutrons"], answer: "Because their valence shell is completely filled with electrons" },
+                        { question: "What is the trend for melting and boiling points when going down Group 17?", options: ["Increases", "Decreases", "Does not change", "Decreases then increases"], answer: "Increases" },
+                        { question: "Element X is in Group 1 and Period 4. What is the proton number of element X?", options: ["19", "20", "11", "37"], answer: "19" },
+                        { question: "When a Magnesium atom (p.n. = 12) forms an ion, what is the charge of the ion?", options: ["+2", "+1", "-1", "-2"], answer: "+2" },
+                        { question: "Dmitri Mendeleev's arrangement of elements was based on...", options: ["Increasing atomic mass", "Increasing proton number", "Electronegativity", "Color of the element"], answer: "Increasing atomic mass" }
+                    ],
+                    game_main_title: "Game: Guess the Element!",
+                    game_main_subtitle: "Use the given clues to guess the name or symbol of the chemical element. Test your knowledge!",
+                    game_start_title: "Chemistry Game",
+                    game_start_p: "Read the clues and guess the correct element. Press the button below to start.",
+                    game_start_btn: "Start Game",
+                    game_submit_btn: "Submit",
+                    game_end_title: "Game Over!",
+                    game_end_p: "Your final score is:",
+                    game_restart_btn: "Play Again",
+                    game_score: "Score",
+                    game_question_counter_text: "Element",
+                    game_clue_group: "This element is in <strong>Group {group}</strong>.",
+                    game_clue_period: "It is located in <strong>Period {period}</strong>.",
+                    game_feedback_correct: "Correct!",
+                    game_feedback_wrong: "Wrong! The answer was {answer}.",
+                    game_answer_placeholder: "Type the element name or symbol..."
+                }
+            };
+
+            let currentLang = 'ms';
+            
+            // --- LANGUAGE SWITCHER LOGIC ---
+            function setLanguage(lang) {
+                currentLang = lang;
+                document.documentElement.lang = lang;
+                const elements = document.querySelectorAll('[data-lang-key]');
+                elements.forEach(el => {
+                    const key = el.dataset.langKey;
+                    if(translations[lang][key]) {
+                        el.innerHTML = translations[lang][key];
+                    }
+                });
+                
+                // Update placeholder text for game input
+                const answerInput = document.getElementById('answer-input');
+                if (answerInput) {
+                    answerInput.placeholder = translations[currentLang].game_answer_placeholder;
+                }
+            }
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    setLanguage(e.target.dataset.lang);
+                });
+            });
+
+
+            // --- NAVIGATION LOGIC ---
+            const navLinks = { nota: document.getElementById('nav-nota'), kuiz: document.getElementById('nav-kuiz'), permainan: document.getElementById('nav-permainan') };
+            const mobileNavLinks = { nota: document.getElementById('mobile-nav-nota'), kuiz: document.getElementById('mobile-nav-kuiz'), permainan: document.getElementById('mobile-nav-permainan') };
+            const sections = { nota: document.getElementById('nota-section'), kuiz: document.getElementById('kuiz-section'), permainan: document.getElementById('permainan-section') };
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+
+            mobileMenuButton.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            
+            function switchTab(tab) {
+                Object.values(navLinks).forEach(link => link.classList.remove('active'));
+                Object.values(mobileNavLinks).forEach(link => link.classList.remove('active'));
+                Object.values(sections).forEach(section => section.classList.add('hidden'));
+
+                navLinks[tab].classList.add('active');
+                mobileNavLinks[tab].classList.add('active');
+                sections[tab].classList.remove('hidden');
+                mobileMenu.classList.add('hidden');
+            }
+
+            Object.keys(navLinks).forEach(key => {
+                navLinks[key].addEventListener('click', (e) => { e.preventDefault(); switchTab(key); });
+                mobileNavLinks[key].addEventListener('click', (e) => { e.preventDefault(); switchTab(key); });
+            });
+
+            // --- ACCORDION LOGIC ---
+            const accordionItems = document.querySelectorAll('.accordion-item');
+            accordionItems.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                header.addEventListener('click', () => {
+                    const isOpen = item.classList.contains('open');
+                    accordionItems.forEach(i => i.classList.remove('open'));
+                    if (!isOpen) {
+                        item.classList.add('open');
+                    }
+                });
+            });
+
+            // --- QUIZ LOGIC ---
+            // ... (Quiz logic is unchanged)
+            const quizStartDiv = document.getElementById('quiz-start');
+            const quizMainDiv = document.getElementById('quiz-main');
+            const quizEndDiv = document.getElementById('quiz-end');
+            const startQuizBtn = document.getElementById('start-quiz-btn');
+            const restartQuizBtn = document.getElementById('restart-quiz-btn');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const nextBtn = document.getElementById('next-btn');
+            const scoreText = document.getElementById('score-text');
+            const questionCounter = document.getElementById('question-counter');
+
+            let shuffledQuestions, currentQuestionIndex, score;
+
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            startQuizBtn.addEventListener('click', startQuiz);
+            restartQuizBtn.addEventListener('click', startQuiz);
+            nextBtn.addEventListener('click', () => {
+                currentQuestionIndex++;
+                setNextQuestion();
+            });
+
+            function startQuiz() {
+                quizStartDiv.classList.add('hidden');
+                quizEndDiv.classList.add('hidden');
+                quizMainDiv.classList.remove('hidden');
+
+                shuffledQuestions = shuffleArray([...translations[currentLang].quizData]);
+                currentQuestionIndex = 0;
+                score = 0;
+                setNextQuestion();
+            }
+
+            function setNextQuestion() {
+                resetState();
+                if (currentQuestionIndex < shuffledQuestions.length) {
+                    showQuestion(shuffledQuestions[currentQuestionIndex]);
+                } else {
+                    showScore();
+                }
+            }
+            
+            function showQuestion(questionData) {
+                questionCounter.innerText = `${translations[currentLang].quiz_counter_text} ${currentQuestionIndex + 1} / ${shuffledQuestions.length}`;
+                questionText.innerText = questionData.question;
+                const shuffledOptions = shuffleArray([...questionData.options]);
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    button.innerText = option;
+                    button.classList.add('quiz-option', 'w-full', 'text-left', 'p-4', 'rounded-lg', 'border-2', 'border-gray-600', 'text-gray-200');
+                    button.addEventListener('click', selectAnswer);
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            function resetState() {
+                nextBtn.disabled = true;
+                while (optionsContainer.firstChild) {
+                    optionsContainer.removeChild(optionsContainer.firstChild);
+                }
+            }
+
+            function selectAnswer(e) {
+                const selectedButton = e.target;
+                const correct = selectedButton.innerText === shuffledQuestions[currentQuestionIndex].answer;
+                
+                if (correct) {
+                    score++;
+                }
+
+                Array.from(optionsContainer.children).forEach(button => {
+                    setStatusClass(button, button.innerText === shuffledQuestions[currentQuestionIndex].answer);
+                    button.disabled = true;
+                });
+                
+                nextBtn.disabled = false;
+            }
+
+            function setStatusClass(element, correct) {
+                if (correct) {
+                    element.classList.add('bg-green-700', 'border-green-500');
+                } else {
+                     element.classList.add('bg-red-800', 'border-red-600');
+                }
+            }
+
+            function showScore() {
+                quizMainDiv.classList.add('hidden');
+                quizEndDiv.classList.remove('hidden');
+                scoreText.innerText = `${score} / ${shuffledQuestions.length}`;
+            }
+
+            // --- GAME LOGIC ---
+            const elementData = [
+                { name: 'Hidrogen', symbol: 'H', group: 1, period: 1 }, { name: 'Helium', symbol: 'He', group: 18, period: 1 },
+                { name: 'Litium', symbol: 'Li', group: 1, period: 2 }, { name: 'Berilium', symbol: 'Be', group: 2, period: 2 },
+                { name: 'Boron', symbol: 'B', group: 13, period: 2 }, { name: 'Karbon', symbol: 'C', group: 14, period: 2 },
+                { name: 'Nitrogen', symbol: 'N', group: 15, period: 2 }, { name: 'Oksigen', symbol: 'O', group: 16, period: 2 },
+                { name: 'Fluorin', symbol: 'F', group: 17, period: 2 }, { name: 'Neon', symbol: 'Ne', group: 18, period: 2 },
+                { name: 'Natrium', symbol: 'Na', group: 1, period: 3 }, { name: 'Magnesium', symbol: 'Mg', group: 2, period: 3 },
+                { name: 'Aluminium', symbol: 'Al', group: 13, period: 3 }, { name: 'Silikon', symbol: 'Si', group: 14, period: 3 },
+                { name: 'Fosforus', symbol: 'P', group: 15, period: 3 }, { name: 'Sulfur', symbol: 'S', group: 16, period: 3 },
+                { name: 'Klorin', symbol: 'Cl', group: 17, period: 3 }, { name: 'Argon', symbol: 'Ar', group: 18, period: 3 },
+                { name: 'Kalium', symbol: 'K', group: 1, period: 4 }, { name: 'Kalsium', symbol: 'Ca', group: 2, period: 4 }
+            ];
+
+            const gameStartDiv = document.getElementById('game-start');
+            const gameMainDiv = document.getElementById('game-main');
+            const gameEndDiv = document.getElementById('game-end');
+            const startGameBtn = document.getElementById('start-game-btn');
+            const restartGameBtn = document.getElementById('restart-game-btn');
+            const clueContainer = document.getElementById('clue-container');
+            const answerInput = document.getElementById('answer-input');
+            const submitAnswerBtn = document.getElementById('submit-answer-btn');
+            const gameScoreSpan = document.getElementById('game-score');
+            const gameQuestionCounter = document.getElementById('game-question-counter');
+            const answerFeedback = document.getElementById('answer-feedback');
+            const finalGameScore = document.getElementById('final-game-score');
+            
+            let shuffledElements, currentElementIndex, gameScore;
+            
+            startGameBtn.addEventListener('click', startGame);
+            restartGameBtn.addEventListener('click', startGame);
+            submitAnswerBtn.addEventListener('click', checkAnswer);
+            answerInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') checkAnswer();
+            });
+
+            function startGame() {
+                gameStartDiv.classList.add('hidden');
+                gameEndDiv.classList.add('hidden');
+                gameMainDiv.classList.remove('hidden');
+                
+                shuffledElements = shuffleArray([...elementData]);
+                currentElementIndex = 0;
+                gameScore = 0;
+                gameScoreSpan.textContent = gameScore;
+                
+                loadNextElement();
+            }
+
+            function loadNextElement() {
+                answerInput.value = '';
+                answerInput.focus();
+                answerFeedback.textContent = '';
+                answerInput.disabled = false;
+                submitAnswerBtn.disabled = false;
+
+                if (currentElementIndex < shuffledElements.length) {
+                    const currentElement = shuffledElements[currentElementIndex];
+                    gameQuestionCounter.textContent = `${translations[currentLang].game_question_counter_text} ${currentElementIndex + 1} / ${shuffledElements.length}`;
+                    
+                    clueContainer.innerHTML = `
+                        <p class="text-lg"><i class="fas fa-layer-group theme-text w-6 text-center"></i> ${translations[currentLang].game_clue_group.replace('{group}', currentElement.group)}</p>
+                        <p class="text-lg"><i class="fas fa-ellipsis-h theme-text w-6 text-center"></i> ${translations[currentLang].game_clue_period.replace('{period}', currentElement.period)}</p>
+                    `;
+                } else {
+                    endGame();
+                }
+            }
+
+            function checkAnswer() {
+                const userAnswer = answerInput.value.trim().toLowerCase();
+                const currentElement = shuffledElements[currentElementIndex];
+                const correctName = currentElement.name.toLowerCase();
+                const correctSymbol = currentElement.symbol.toLowerCase();
+
+                if (userAnswer === correctName || userAnswer === correctSymbol) {
+                    gameScore++;
+                    gameScoreSpan.textContent = gameScore;
+                    answerFeedback.textContent = translations[currentLang].game_feedback_correct;
+                    answerFeedback.classList.add('text-green-400', 'feedback-correct');
+                    answerFeedback.classList.remove('text-red-400', 'feedback-wrong');
+                } else {
+                    const correctAnswerText = `${currentElement.name} (${currentElement.symbol})`;
+                    answerFeedback.innerHTML = translations[currentLang].game_feedback_wrong.replace('{answer}', `<strong>${correctAnswerText}</strong>`);
+                    answerFeedback.classList.add('text-red-400', 'feedback-wrong');
+                    answerFeedback.classList.remove('text-green-400', 'feedback-correct');
+                }
+                
+                answerFeedback.addEventListener('animationend', () => {
+                    answerFeedback.classList.remove('feedback-correct', 'feedback-wrong');
+                }, { once: true });
+
+
+                answerInput.disabled = true;
+                submitAnswerBtn.disabled = true;
+                
+                currentElementIndex++;
+                setTimeout(loadNextElement, 1500);
+            }
+
+            function endGame() {
+                gameMainDiv.classList.add('hidden');
+                gameEndDiv.classList.remove('hidden');
+                finalGameScore.textContent = `${gameScore} / ${shuffledElements.length}`;
+            }
+
+            // --- INITIALIZE APP ---
+            setLanguage('ms'); // Set default language to Malay
+        });
+    </script>
+</body>
+</html>
+
